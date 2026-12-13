@@ -1,0 +1,403 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Feelings, Named</title>
+<meta name="claude:search" content="An emotional awareness learning app: check in by choosing a feeling, rate its intensity, get a reflection prompt and a one-minute grounding exercise, take three short lessons, and review a session journal. Calm sage, cream and slate design. A mood tracker or feelings wheel.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&family=Young+Serif&display=swap">
+<style>
+/* One calm column: header, pill tabs, stacked rounded cards */
+:root{
+  --bg:#f7f2e7; --card:#fffcf4; --ink:#313d47; --muted:#5b6872; --line:#ded8c8;
+  --sage:#8fa888; --sage-deep:#47664a; --sage-soft:#e3ebdc; --on-sage:#fffdf7;
+  --joy:#94700f; --sadness:#4a6c8c; --anger:#a2524a; --fear:#745e8e; --surprise:#2f7a76; --disgust:#64742f;
+  --display:"Young Serif",Georgia,serif; --body:"Nunito Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1f272d; --card:#283239; --ink:#eee9dc; --muted:#b0bac0; --line:#3d4a52;
+  --sage:#8fa888; --sage-deep:#a9c4a1; --sage-soft:#34433a; --on-sage:#1c261e;
+  --joy:#e0bd62; --sadness:#93b6d6; --anger:#e29a90; --fear:#bda8d8; --surprise:#7fc6c0; --disgust:#b4c577; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1f272d; --card:#283239; --ink:#eee9dc; --muted:#b0bac0; --line:#3d4a52;
+  --sage:#8fa888; --sage-deep:#a9c4a1; --sage-soft:#34433a; --on-sage:#1c261e;
+  --joy:#e0bd62; --sadness:#93b6d6; --anger:#e29a90; --fear:#bda8d8; --surprise:#7fc6c0; --disgust:#b4c577; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:1rem/1.6 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:46rem;margin:0 auto;padding-block:2rem 3rem}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;text-wrap:balance;margin:0 0 .35rem}
+h1{font-size:2.1rem;color:var(--sage-deep)} h2{font-size:1.5rem} h3{font-size:1.2rem} h4{margin:0 0 .5rem;font-size:1rem}
+p{margin:.25rem 0 .75rem;max-width:65ch}
+header,section h2{text-align:left}
+.muted{color:var(--muted);font-weight:400}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;transition:background-color .25s,border-color .25s,transform .25s,box-shadow .25s}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sage-deep);outline-offset:2px}
+a{color:var(--sage-deep)}
+nav{display:flex;gap:4px;background:var(--sage-soft);padding:5px;border-radius:999px;margin:1.25rem 0 1.75rem;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav button{flex:1;border:0;background:transparent;border-radius:999px;padding:.6rem .25rem;font-weight:700;min-width:0}
+nav button[aria-selected="true"]{background:var(--card);color:var(--sage-deep);box-shadow:0 1px 4px #0002}
+.badge{display:inline-block;margin-left:.4rem;min-width:1.4em;border-radius:99px;background:var(--sage-deep);color:var(--on-sage);font-size:.75rem;line-height:1.4em}
+.stack{display:flex;flex-direction:column;gap:1.25rem}.stack.tight{gap:.6rem;margin-top:1.25rem}
+.row{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:1.25rem;min-width:0}
+.joy{--tone:var(--joy)}.sadness{--tone:var(--sadness)}.anger{--tone:var(--anger)}.fear{--tone:var(--fear)}.surprise{--tone:var(--surprise)}.disgust{--tone:var(--disgust)}
+.emotions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.emotion{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.1rem .6rem;border-radius:26px;background:color-mix(in srgb,var(--tone) 11%,var(--card));border:2px solid transparent}
+.emotion:hover{transform:translateY(-3px)}
+.emotion[aria-pressed="true"]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 22%,var(--card))}
+.glyph{width:44px;height:44px;fill:color-mix(in srgb,var(--tone) 25%,transparent);stroke:var(--tone);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.sadness .glyph,.anger .glyph,.joy .glyph,.surprise .glyph{overflow:visible}.fear .glyph,.disgust .glyph{fill:none}
+.ename{font-family:var(--display);font-size:1.15rem;margin-top:.35rem}.eblurb{font-size:.82rem;color:var(--muted);line-height:1.35}
+.feelings{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.6rem}
+.feeling{text-align:left;padding:.7rem .9rem;border-radius:16px;background:var(--bg)}
+.feeling b{display:block}.feeling span{font-size:.9rem;color:var(--muted);line-height:1.4;display:block}
+.feeling[aria-pressed="true"]{border-color:var(--tone);box-shadow:0 0 0 1px var(--tone);background:color-mix(in srgb,var(--tone) 14%,var(--card))}
+fieldset{border:0;padding:0;margin:0;min-width:0}legend,label{font-weight:700;padding:0;margin-bottom:.4rem}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;clear:both}
+.levels button{padding:.7rem 0;font-weight:700;background:var(--bg)}
+.levels button[aria-pressed="true"]{background:var(--sage-deep);border-color:var(--sage-deep);color:var(--on-sage)}
+.ends{display:flex;justify-content:space-between;font-size:.8rem;margin-top:.2rem}
+textarea{font:inherit;width:100%;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:.75rem;resize:vertical}
+.btn{background:var(--sage-deep);border-color:var(--sage-deep);color:var(--on-sage);padding:.65rem 1.25rem;border-radius:999px;font-weight:700}
+.btn.soft{background:var(--sage-soft);border-color:var(--sage);color:var(--ink)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:.25rem;font-size:.85rem}
+.reflection{background:color-mix(in srgb,var(--tone) 9%,var(--card))}
+.saved{font-size:.85rem;color:var(--sage-deep);font-weight:700;margin:0 0 .4rem}
+.prompt{font-family:var(--display);font-size:1.2rem;line-height:1.45;margin:.75rem 0 1rem}
+.exercise{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1rem;margin-bottom:1rem}
+.exercise ol{margin:0 0 .75rem;padding:0 0 0 1.5rem}.exercise li{padding:.3rem .5rem;border-radius:10px;transition:background-color .6s}
+.exercise li.now{background:var(--sage-soft);font-weight:600}
+.bar,.track{display:block;height:8px;background:var(--sage-soft);border-radius:99px;overflow:hidden}
+.bar{margin-bottom:.75rem}.bar i{display:block;height:100%;background:var(--sage-deep);transition:width 1s linear}
+.support{font-size:.88rem;border:1px solid var(--line);border-radius:16px;padding:.8rem 1rem;color:var(--muted);margin-top:.5rem}
+.support.strong{border:2px solid var(--anger);color:var(--ink);font-size:.95rem;background:var(--card)}
+.num{font-weight:700;user-select:all}
+.lhead{display:flex;gap:.9rem;align-items:center;width:100%;border:0;background:none;text-align:left;padding:0}
+.lhead>span:nth-child(2){flex:1;min-width:0}.lhead .muted{display:block;font-size:.9rem}
+.ltitle{display:block;font-family:var(--display);font-size:1.2rem}
+.num-dot{width:2.2rem;height:2.2rem;border-radius:50%;display:grid;place-items:center;background:var(--sage-soft);font-weight:700;flex:none}
+.num-dot.done{background:var(--sage-deep);color:var(--on-sage)}
+.chev{font-size:1.5rem;color:var(--muted)}
+.lbody{margin-top:1rem}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chips button{padding:.45rem .9rem;border-radius:999px;background:var(--bg)}
+.chips button[aria-pressed="true"]{background:var(--sage-soft);border-color:var(--sage-deep)}
+.hint{margin-top:.75rem;color:var(--muted);min-height:1.6em}
+.bodymap{display:flex;gap:1.25rem;align-items:center;justify-content:center;margin:1rem 0}
+.bodymap svg{width:9rem;flex:none}.bodymap p{min-width:0;flex:1}
+.figure{fill:var(--sage-soft)}.zone{fill:var(--tone);opacity:0;transition:opacity .5s}.zone.on{opacity:.75}
+.quiz{border-top:1px solid var(--line);padding-top:1rem;margin-top:.5rem}
+.opt{display:block;width:100%;text-align:left;padding:.65rem .9rem;margin-bottom:.5rem;background:var(--bg)}
+.opt.right{background:var(--sage-soft);border:2px solid var(--sage-deep)}
+.opt.wrong{border:2px dashed var(--anger)}
+.empty{text-align:center;padding:2.5rem 1.25rem}.empty h2{text-align:center}.empty p{margin-inline:auto;margin-bottom:1.25rem}
+.counts{display:flex;flex-direction:column;gap:.5rem;margin:.75rem 0 1rem}
+.count{display:grid;grid-template-columns:5.5rem minmax(0,1fr) 2rem;gap:.75rem;align-items:center;font-size:.95rem}
+.track i{display:block;height:100%;background:var(--tone);border-radius:99px}.n{text-align:right;font-variant-numeric:tabular-nums}
+.entries{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.75rem}
+.entry{padding:.9rem 1.1rem}.ehead{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem}
+.tags{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.35rem}
+.tag{padding:.15rem .7rem;border-radius:99px;border:1px solid var(--tone);font-size:.88rem}.tag.core{background:color-mix(in srgb,var(--tone) 20%,var(--card));font-weight:700}
+.dots{display:inline-flex;gap:4px;align-items:center;margin-left:auto}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--tone)}.dots i.on{background:var(--tone)}.dots em{font-style:normal;font-size:.8rem;color:var(--muted);margin-left:.25rem}
+.note{margin:.6rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{margin-top:2.5rem;font-size:.82rem;text-align:center}footer{max-width:34rem;margin-inline:auto}
+.rise{animation:rise .45s ease both}.fade{animation:fade .35s ease both}
+@keyframes rise{from{transform:translateY(10px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+section{scroll-margin-top:5rem}
+@media (max-width:480px){.emotions{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:1.75rem}.card{padding:1rem}.bodymap{flex-direction:column;text-align:center}.dots{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(() => {
+  // data.js
+  var EMOTIONS = [
+    {
+      id: "joy",
+      name: "Joy",
+      tone: "joy",
+      blurb: "Lightness, warmth, something good",
+      about: "Joy tells us something matters to us and is going well. Noticing it on purpose helps it last a little longer.",
+      feelings: [
+        { n: "Content", d: "A quiet sense that things are enough right now.", q: "What is one thing about this moment that you don't need to change?", t: "Settle into enough", s: ["Let your shoulders drop and take one slow breath out.", "Name three things around you that feel fine just as they are.", "Silently say, “Right now, this is enough.”"] },
+        { n: "Grateful", d: "Appreciating something or someone that helped you.", q: "Who or what made this possible, and would you like them to know?", t: "Trace the gift", s: ["Picture the person or thing you're thankful for.", "Recall one specific detail of what they gave you.", "Think of one short sentence you could send or say to them."] },
+        { n: "Excited", d: "Eager energy about something coming up.", q: "What are you most looking forward to, and what is one small step toward it?", t: "Channel the spark", s: ["Notice where the buzz sits in your body.", "Take three slow breaths so the energy stays steady.", "Choose one tiny action you can take today."] },
+        { n: "Proud", d: "Feeling good about effort you made or growth you see.", q: "What did you do that was hard for you, even if others didn't notice?", t: "Receive the credit", s: ["Sit or stand a little taller.", "Name the effort you put in, not only the result.", "Tell yourself, “I did that,” and let it land."] },
+        { n: "Hopeful", d: "Believing something could get better or go well.", q: "What gives this hope some footing? What is within your control?", t: "Picture the next page", s: ["Imagine things going reasonably well a month from now.", "Notice one detail in that picture.", "Name one thing you can do that points toward it."] }
+      ]
+    },
+    {
+      id: "sadness",
+      name: "Sadness",
+      tone: "sadness",
+      blurb: "Heaviness, loss, wanting comfort",
+      about: "Sadness often shows up around loss or unmet hopes. It asks us to slow down and, often, to let someone be with us.",
+      feelings: [
+        { n: "Lonely", d: "Wanting connection that feels out of reach.", q: "What kind of company do you miss: to be heard, to have fun, or just to have someone near?", t: "One small reach", s: ["Place a hand on your chest and breathe out slowly.", "Think of one person who has been kind to you.", "Draft a short hello in your head. It doesn't need to explain anything."] },
+        { n: "Disappointed", d: "Something didn't turn out the way you hoped.", q: "What were you hoping for, and what does that tell you about what you value?", t: "Honor the hope", s: ["Say what you hoped would happen.", "Say what happened, without blaming yourself.", "Name one part of the hope you can still keep."] },
+        { n: "Grieving", d: "Deep sorrow over losing someone or something important.", q: "What do you most miss? There's no schedule you need to keep.", t: "Hold the memory gently", s: ["Feel your feet on the floor and your back supported.", "Bring to mind one small, particular memory.", "Let whatever comes be there. Breathe out longer than you breathe in."] },
+        { n: "Discouraged", d: "Losing confidence that your effort will pay off.", q: "What have you already managed that this feeling might be hiding?", t: "Shrink the step", s: ["Name the thing that feels too big.", "Recall one time you got through something difficult.", "Pick a step so small it takes two minutes."] },
+        { n: "Empty", d: "Feeling numb, flat, or disconnected.", q: "When did you last feel a little more like yourself? What was around you then?", t: "Wake the senses", s: ["Hold something with texture and describe it to yourself.", "Find five colors around you.", "Take a sip of water and notice its temperature."] }
+      ]
+    },
+    {
+      id: "anger",
+      name: "Anger",
+      tone: "anger",
+      blurb: "Heat, tension, something unfair",
+      about: "Anger often points to a boundary that was crossed or a need that isn't being met. Feeling it is different from acting on it.",
+      feelings: [
+        { n: "Frustrated", d: "Something keeps blocking what you're trying to do.", q: "What are you trying to get done or get across? Is there another route?", t: "Release and reroute", s: ["Squeeze your fists for five seconds, then let go. Repeat.", "State the goal in one plain sentence.", "Name one different way to try, or one person to ask."] },
+        { n: "Overwhelmed", d: "Too much at once, and it's coming out as irritation.", q: "If only one thing could be handled today, which would it be?", t: "Sort the pile", s: ["Breathe in for 4 counts and out for 6.", "List what's on your mind without solving any of it.", "Choose one for now. The rest can wait their turn."] },
+        { n: "Hurt", d: "Anger protecting a tender spot after feeling wronged or dismissed.", q: "Underneath the anger, what stung? What did you wish had happened?", t: "Tend the sore spot", s: ["Rest a hand where you feel it most.", "Tell yourself, “That hurt, and it makes sense that I care.”", "Finish the sentence: “What I needed was…”"] },
+        { n: "Jealous", d: "Fear of losing something to someone, or wanting what they have.", q: "What is this feeling showing you that you want or want to protect?", t: "Turn it into information", s: ["Notice the comparison without scolding yourself for it.", "Name the thing you want: recognition, closeness, security.", "Pick one way to build it in your own life."] },
+        { n: "Resentful", d: "Lingering anger about something that still feels unfair.", q: "Is there a boundary or conversation that has been waiting?", t: "Set it down for a minute", s: ["Imagine putting the story on a table in front of you.", "Name what felt unfair in one sentence.", "Ask: what would help, a request, a limit, or time?"] }
+      ]
+    },
+    {
+      id: "fear",
+      name: "Fear",
+      tone: "fear",
+      blurb: "Unease, alertness, what if",
+      about: "Fear is the body's alarm. It's useful for real danger, and it also rings for uncertainty and social situations.",
+      feelings: [
+        { n: "Anxious", d: "Worry about something that might happen.", q: "What is the worry predicting? What is more likely to happen?", t: "5-4-3-2-1 grounding", s: ["Name 5 things you can see and 4 you can feel.", "Name 3 sounds, 2 smells and 1 taste.", "Breathe out slowly and notice that you are here, now."] },
+        { n: "Nervous", d: "Jittery anticipation before something that matters.", q: "Why does this matter to you? Can some of the jitters count as readiness?", t: "Box breathing", s: ["Breathe in for 4 counts, hold for 4.", "Breathe out for 4 counts, hold for 4.", "Repeat once more, then say, “I can be nervous and still do this.”"] },
+        { n: "Insecure", d: "Doubting whether you're good enough or accepted.", q: "What would you say to a friend who had this same doubt?", t: "Borrow a kind voice", s: ["Notice the harsh sentence your mind is repeating.", "Rewrite it the way a good friend would say it.", "Say the kinder version twice, slowly."] },
+        { n: "Helpless", d: "Feeling like nothing you do will make a difference.", q: "Which parts are yours to influence, which are not, and who could help?", t: "Two circles", s: ["Picture a small circle inside a large one.", "Put what you can control in the small circle.", "Choose one item there. Let the outer ones rest."] },
+        { n: "Dread", d: "A heavy sense that something bad is coming, even without a clear reason.", q: "Is there a specific thing under this, or is your body simply on high alert?", t: "Cool and anchor", s: ["Splash or hold something cool, or press your palms to a cool surface.", "Push your feet into the floor and feel it push back.", "Say today's date and where you are."] }
+      ]
+    },
+    {
+      id: "surprise",
+      name: "Surprise",
+      tone: "surprise",
+      blurb: "A jolt, something unexpected",
+      about: "Surprise is a brief reset that turns our attention to something new. It can tip into delight or distress, so a pause helps.",
+      feelings: [
+        { n: "Amazed", d: "Wonder at something remarkable.", q: "What about this widened your view of what's possible?", t: "Savor the wonder", s: ["Pause and picture the moment again.", "Notice one detail you almost missed.", "Think of who you would enjoy telling."] },
+        { n: "Confused", d: "Things don't add up yet.", q: "What do you know for sure, and what one question would help most?", t: "Known and unknown", s: ["Take one slow breath. You don't have to understand it all yet.", "List two things you know.", "Write down the one question you'd ask first."] },
+        { n: "Shocked", d: "Stunned by sudden news or an event.", q: "What do you need in the next hour: information, company, or rest?", t: "Steady first", s: ["Sit down and feel the support under you.", "Breathe out as if cooling a hot drink, three times.", "Name one person you can contact if you need to."] },
+        { n: "Curious", d: "Pulled to find out more.", q: "What would you like to discover, and where could you start?", t: "Follow the thread", s: ["Name what caught your attention.", "Ask three questions about it.", "Pick one to look into."] },
+        { n: "Unsettled", d: "An unexpected change has left you off balance.", q: "What has changed, and what has stayed the same?", t: "Find what holds", s: ["Press your feet down and lengthen your spine.", "Name three things in your life that are unchanged.", "Choose one familiar routine to do today."] }
+      ]
+    },
+    {
+      id: "disgust",
+      name: "Disgust",
+      tone: "disgust",
+      blurb: "Pushing away, this is not okay",
+      about: "Disgust helps us steer away from what seems harmful or goes against our values.",
+      feelings: [
+        { n: "Disapproving", d: "Something goes against what you believe is right.", q: "Which value of yours is being touched here?", t: "Name the value", s: ["Breathe out and relax your face.", "Finish the sentence: “I care about…”", "Choose one way to act on that value yourself."] },
+        { n: "Repulsed", d: "A strong urge to get away from something unpleasant.", q: "Can you create some distance, physically or by changing what you're looking at?", t: "Clear the palate", s: ["Look away and find something pleasant to rest your eyes on.", "Take a sip of water or breathe fresh air.", "Shake out your hands and roll your shoulders."] },
+        { n: "Uncomfortable", d: "Something feels off and you want to pull back.", q: "What is your discomfort asking you to notice? Is there a limit to set?", t: "Check your boundary", s: ["Notice where your body tightens.", "Ask, “What am I okay with, and what am I not?”", "Practice one sentence: “I'd rather not.”"] },
+        { n: "Disappointed in myself", d: "Wincing at something you said or did.", q: "What would you like to do next time? You can regret an action without rejecting yourself.", t: "Repair, don't punish", s: ["Say what happened, plainly.", "Add, “People make mistakes, including me.”", "Name one repair or one thing to try next time."] },
+        { n: "Fed up", d: "Tired of something you've put up with too long.", q: "What have you been tolerating, and what small change would ease it?", t: "Draw a small line", s: ["Take a long breath out with a sigh.", "Name the thing you're done with.", "Decide on one small limit or change."] }
+      ]
+    }
+  ];
+  var BODY = [
+    { id: "anger", label: "Anger", zones: ["head", "jaw", "chest", "hands"], text: "Warm face, tight jaw, fast heartbeat, clenched hands." },
+    { id: "fear", label: "Fear", zones: ["chest", "stomach", "legs", "hands"], text: "Racing heart, fluttery stomach, cool or sweaty hands, restless legs." },
+    { id: "sadness", label: "Sadness", zones: ["head", "throat", "chest", "arms"], text: "Heavy eyes, lump in the throat, ache in the chest, low-energy limbs." },
+    { id: "joy", label: "Joy", zones: ["jaw", "chest"], text: "Relaxed smile, open and warm chest, light movement." },
+    { id: "disgust", label: "Disgust", zones: ["jaw", "throat", "stomach"], text: "Wrinkled nose, tight throat, queasy stomach, leaning away." },
+    { id: "surprise", label: "Surprise", zones: ["head", "throat", "chest"], text: "Raised eyebrows, a quick breath in, a jump in heartbeat." }
+  ];
+
+  // app.jsx
+  var { useState, useEffect, useRef } = React;
+  var KEY = "ea-checkins";
+  var load = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(KEY)) || [];
+    } catch {
+      return [];
+    }
+  };
+  var byId = (id) => EMOTIONS.find((e) => e.id === id);
+  var INTENSITY = ["Barely there", "Mild", "Noticeable", "Strong", "Very strong"];
+  var RISK = /suicid|kill (myself|me)|end (my life|it all)|self.?harm|hurt(ing)? myself|cut(ting)? myself|want to die|better off dead|don.?t want to (live|be here|be alive)/i;
+  function Glyph({ id }) {
+    const shapes = {
+      joy: /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("circle", { cx: "24", cy: "24", r: "9" }), [0, 45, 90, 135, 180, 225, 270, 315].map((a) => /* @__PURE__ */ React.createElement("path", { key: a, d: "M24 6v6", transform: `rotate(${a} 24 24)` }))),
+      sadness: /* @__PURE__ */ React.createElement("path", { d: "M24 7c7 9 12 15 12 22a12 12 0 0 1-24 0c0-7 5-13 12-22z" }),
+      anger: /* @__PURE__ */ React.createElement("path", { d: "M25 5c2 10 13 13 13 24a14 14 0 0 1-28 0c0-6 3-9 6-12 0 4 2 6 4 7-1-8 1-14 5-19z" }),
+      fear: /* @__PURE__ */ React.createElement("g", null, /* @__PURE__ */ React.createElement("path", { d: "M7 18c6-8 11 8 17 0s11 8 17 0" }), /* @__PURE__ */ React.createElement("path", { d: "M7 31c6-8 11 8 17 0s11 8 17 0" })),
+      surprise: /* @__PURE__ */ React.createElement("path", { d: "M24 5l4.5 14.5L43 24l-14.5 4.5L24 43l-4.5-14.5L5 24l14.5-4.5z" }),
+      disgust: /* @__PURE__ */ React.createElement("path", { d: "M24 24a4 4 0 1 1 4 4 8 8 0 1 1-8-8 12 12 0 1 1-2 22M24 24" })
+    };
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 48 48", "aria-hidden": "true", className: "glyph" }, shapes[id]);
+  }
+  function Support({ strong }) {
+    return /* @__PURE__ */ React.createElement("aside", { className: "support" + (strong ? " strong" : "") }, /* @__PURE__ */ React.createElement("strong", null, strong ? "You deserve support right now." : "Need more than a reflection?"), " ", strong ? "If you might hurt yourself or are in danger, call your local emergency number (112 in India) or go to someone nearby. " : "Talking with someone you trust or a counsellor can help. ", "In India, Tele-MANAS is free and open day and night: ", /* @__PURE__ */ React.createElement("span", { className: "num" }, "14416"), ". Elsewhere, find a line at ", /* @__PURE__ */ React.createElement("a", { href: "https://findahelpline.com", target: "_blank", rel: "noopener noreferrer" }, "findahelpline.com"), ".");
+  }
+  function Exercise({ feeling }) {
+    const [t, setT] = useState(0);
+    const [on, setOn] = useState(false);
+    useEffect(() => {
+      if (!on) return;
+      const i = setInterval(() => setT((x) => Math.min(60, x + 1)), 1e3);
+      return () => clearInterval(i);
+    }, [on]);
+    useEffect(() => {
+      if (t >= 60) setOn(false);
+    }, [t]);
+    const step = Math.min(2, Math.floor(t / 20));
+    const started = on || t > 0;
+    return /* @__PURE__ */ React.createElement("div", { className: "exercise" }, /* @__PURE__ */ React.createElement("h4", null, "1-minute exercise: ", feeling.t), /* @__PURE__ */ React.createElement("ol", null, feeling.s.map((s, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: started && t < 60 && i === step ? "now" : "" }, s))), /* @__PURE__ */ React.createElement("div", { className: "bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "60", "aria-valuenow": t }, /* @__PURE__ */ React.createElement("i", { style: { width: t / 60 * 100 + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn soft", onClick: () => {
+      if (t >= 60) setT(0);
+      setOn(!on);
+    } }, on ? "Pause" : t >= 60 ? "Do it again" : t > 0 ? "Resume" : "Start 1 minute"), /* @__PURE__ */ React.createElement("span", { className: "muted", "aria-live": "polite" }, t >= 60 ? "Nicely done. Notice how you feel now." : started ? `${60 - t} seconds left` : "About 20 seconds per step")));
+  }
+  function CheckIn({ draft, setDraft, save, goJournal }) {
+    const { eid, fname, level, note, shown, savedId } = draft;
+    const emotion = eid && byId(eid);
+    const feeling = emotion && emotion.feelings.find((f) => f.n === fname);
+    const set = (p) => setDraft((d) => ({ ...d, ...p }));
+    const detail = useRef(null), result = useRef(null);
+    const scroll = (ref) => setTimeout(() => ref.current && ref.current.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" }), 60);
+    const risky = RISK.test(note);
+    const reflect = () => {
+      const id = savedId || Date.now().toString(36);
+      save({ id, at: Date.now(), eid, fname, level, note: note.trim() });
+      set({ shown: true, savedId: id });
+      scroll(result);
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "stack" }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", null, "How are you feeling right now?"), /* @__PURE__ */ React.createElement("p", { className: "muted" }, "There are no wrong answers. Pick the one that is closest."), /* @__PURE__ */ React.createElement("div", { className: "emotions" }, EMOTIONS.map((e) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: e.id,
+        className: `emotion ${e.tone}`,
+        "aria-pressed": eid === e.id,
+        onClick: () => {
+          if (e.id !== eid) setDraft({ ...blank, eid: e.id });
+          scroll(detail);
+        }
+      },
+      /* @__PURE__ */ React.createElement(Glyph, { id: e.id }),
+      /* @__PURE__ */ React.createElement("span", { className: "ename" }, e.name),
+      /* @__PURE__ */ React.createElement("span", { className: "eblurb" }, e.blurb)
+    )))), emotion && /* @__PURE__ */ React.createElement("section", { key: eid, ref: detail, className: `card rise ${emotion.tone}` }, /* @__PURE__ */ React.createElement("h3", null, "Which word fits best?"), /* @__PURE__ */ React.createElement("p", null, emotion.about), /* @__PURE__ */ React.createElement("div", { className: "feelings" }, emotion.feelings.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.n, className: "feeling", "aria-pressed": fname === f.n, onClick: () => set({ fname: f.n, shown: false, savedId: null }) }, /* @__PURE__ */ React.createElement("b", null, f.n), /* @__PURE__ */ React.createElement("span", null, f.d)))), feeling && /* @__PURE__ */ React.createElement("div", { className: "rise stack tight" }, /* @__PURE__ */ React.createElement("fieldset", null, /* @__PURE__ */ React.createElement("legend", null, "How intense is it? ", /* @__PURE__ */ React.createElement("span", { className: "muted" }, level ? `${level} of 5, ${INTENSITY[level - 1].toLowerCase()}` : "Choose 1 to 5")), /* @__PURE__ */ React.createElement("div", { className: "levels" }, [1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ React.createElement("button", { key: n, "aria-pressed": level === n, "aria-label": `${n}, ${INTENSITY[n - 1]}`, onClick: () => set({ level: n }) }, n))), /* @__PURE__ */ React.createElement("div", { className: "ends muted" }, /* @__PURE__ */ React.createElement("span", null, "Barely there"), /* @__PURE__ */ React.createElement("span", null, "Very strong"))), /* @__PURE__ */ React.createElement("label", { htmlFor: "note" }, "What brought this on? ", /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Optional")), /* @__PURE__ */ React.createElement("textarea", { id: "note", rows: "3", maxLength: "400", value: note, placeholder: "For example: a message I haven't replied to", onChange: (e) => set({ note: e.target.value }) }), risky && /* @__PURE__ */ React.createElement(Support, { strong: true }), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn", disabled: !level, onClick: reflect }, shown ? "Update check-in" : "Get Gentle Reflection"), !level && /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Pick an intensity first.")))), shown && feeling && /* @__PURE__ */ React.createElement("section", { ref: result, className: `card rise reflection ${emotion.tone}` }, /* @__PURE__ */ React.createElement("p", { className: "saved" }, "Saved to your journal."), /* @__PURE__ */ React.createElement("h3", null, "You named it: ", feeling.n.toLowerCase(), ". That is a good first step."), level >= 4 && /* @__PURE__ */ React.createElement("p", null, "This feels intense. Try the exercise first and come back to the question when things are a bit quieter."), /* @__PURE__ */ React.createElement("p", { className: "prompt" }, feeling.q), /* @__PURE__ */ React.createElement(Exercise, { key: feeling.n, feeling }), /* @__PURE__ */ React.createElement("div", { className: "row" }, /* @__PURE__ */ React.createElement("button", { className: "btn soft", onClick: goJournal }, "View journal"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => {
+      setDraft(blank);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } }, "New check-in")), /* @__PURE__ */ React.createElement(Support, null)));
+  }
+  function Quiz({ q, options, answer, why, done, onDone }) {
+    const [pick, setPick] = useState(done ? answer : null);
+    return /* @__PURE__ */ React.createElement("div", { className: "quiz" }, /* @__PURE__ */ React.createElement("h4", null, "Quick check: ", q), options.map((o, i) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: i,
+        className: "opt" + (pick === i ? i === answer ? " right" : " wrong" : ""),
+        "aria-pressed": pick === i,
+        onClick: () => {
+          setPick(i);
+          if (i === answer) onDone();
+        }
+      },
+      o
+    )), /* @__PURE__ */ React.createElement("p", { "aria-live": "polite", className: "feedback" }, pick === null ? "" : pick === answer ? "Yes. " + why : "Not quite. Have another look and try again."));
+  }
+  function Naming() {
+    const [pick, setPick] = useState(null);
+    const words = { "Nervous": "Now you might prepare, breathe, or ask a question.", "Embarrassed": "Now you might remind yourself that mistakes are common.", "Left out": "Now you might reach out to one person." };
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "When you put a feeling into words, it often becomes easier to handle. Psychiatrist Dan Siegel calls this “name it to tame it”, and brain imaging studies suggest that labelling feelings can calm the brain's alarm response."), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "Try it."), " “I feel bad about tomorrow's group presentation.” Which more precise word might fit?"), /* @__PURE__ */ React.createElement("div", { className: "chips" }, Object.keys(words).map((w) => /* @__PURE__ */ React.createElement("button", { key: w, "aria-pressed": pick === w, onClick: () => setPick(w) }, w))), /* @__PURE__ */ React.createElement("p", { className: "hint", "aria-live": "polite" }, pick ? words[pick] : "Each word points to a different kind of help."));
+  }
+  function BodyMap() {
+    const [sel, setSel] = useState("anger");
+    const b = BODY.find((x) => x.id === sel);
+    const z = (n) => b.zones.includes(n) ? "zone on" : "zone";
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "Your body often notices a feeling before your mind names it. Signals differ from person to person, so treat these as clues and learn your own."), /* @__PURE__ */ React.createElement("div", { className: "chips" }, BODY.map((x) => /* @__PURE__ */ React.createElement("button", { key: x.id, "aria-pressed": sel === x.id, onClick: () => setSel(x.id) }, x.label))), /* @__PURE__ */ React.createElement("div", { className: `bodymap ${sel}` }, /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 160 260", role: "img", "aria-label": `Body areas often linked with ${b.label}: ${b.zones.join(", ")}` }, /* @__PURE__ */ React.createElement("g", { className: "figure" }, /* @__PURE__ */ React.createElement("circle", { cx: "80", cy: "34", r: "24" }), /* @__PURE__ */ React.createElement("path", { d: "M70 56h20v12c22 2 32 12 34 34l8 54-15 3-13-47v36l4 100H90l-8-76h-4l-8 76H52l4-100v-36l-13 47-15-3 8-54c2-22 12-32 34-34z" })), /* @__PURE__ */ React.createElement("ellipse", { className: z("head"), cx: "80", cy: "26", rx: "17", ry: "11" }), /* @__PURE__ */ React.createElement("ellipse", { className: z("jaw"), cx: "80", cy: "46", rx: "13", ry: "7" }), /* @__PURE__ */ React.createElement("ellipse", { className: z("throat"), cx: "80", cy: "64", rx: "9", ry: "8" }), /* @__PURE__ */ React.createElement("ellipse", { className: z("chest"), cx: "80", cy: "95", rx: "22", ry: "18" }), /* @__PURE__ */ React.createElement("ellipse", { className: z("stomach"), cx: "80", cy: "132", rx: "18", ry: "16" }), /* @__PURE__ */ React.createElement("g", { className: z("arms") }, /* @__PURE__ */ React.createElement("ellipse", { cx: "45", cy: "112", rx: "7", ry: "22" }), /* @__PURE__ */ React.createElement("ellipse", { cx: "115", cy: "112", rx: "7", ry: "22" })), /* @__PURE__ */ React.createElement("g", { className: z("hands") }, /* @__PURE__ */ React.createElement("circle", { cx: "36", cy: "160", r: "10" }), /* @__PURE__ */ React.createElement("circle", { cx: "124", cy: "160", r: "10" })), /* @__PURE__ */ React.createElement("g", { className: z("legs") }, /* @__PURE__ */ React.createElement("ellipse", { cx: "65", cy: "202", rx: "8", ry: "30" }), /* @__PURE__ */ React.createElement("ellipse", { cx: "95", cy: "202", rx: "8", ry: "30" }))), /* @__PURE__ */ React.createElement("p", { "aria-live": "polite" }, /* @__PURE__ */ React.createElement("b", null, b.label), /* @__PURE__ */ React.createElement("br", null), b.text)));
+  }
+  function Pause() {
+    const [mode, setMode] = useState(null);
+    return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", null, "A ", /* @__PURE__ */ React.createElement("b", null, "reaction"), " is fast and automatic. A ", /* @__PURE__ */ React.createElement("b", null, "response"), " includes a short pause, so you can choose what fits your values. One way to practise is STOP: ", /* @__PURE__ */ React.createElement("b", null, "S"), "top, ", /* @__PURE__ */ React.createElement("b", null, "T"), "ake a breath, ", /* @__PURE__ */ React.createElement("b", null, "O"), "bserve what you feel, ", /* @__PURE__ */ React.createElement("b", null, "P"), "roceed on purpose."), /* @__PURE__ */ React.createElement("p", null, /* @__PURE__ */ React.createElement("b", null, "Try it."), " A friend cancels your plans at the last minute. What happens next?"), /* @__PURE__ */ React.createElement("div", { className: "chips" }, /* @__PURE__ */ React.createElement("button", { "aria-pressed": mode === "a", onClick: () => setMode("a") }, "Send “Fine. Whatever.”"), /* @__PURE__ */ React.createElement("button", { "aria-pressed": mode === "b", onClick: () => setMode("b") }, "Pause, then reply")), /* @__PURE__ */ React.createElement("p", { className: "hint", "aria-live": "polite" }, mode === "a" ? "Quick relief, but your friend may not learn that you were looking forward to it." : mode === "b" ? "“I'm disappointed, I was looking forward to it. Is everything okay? Can we pick another day?”" : "Choose one to see where it leads."));
+  }
+  var LESSONS = [
+    {
+      id: "l1",
+      title: "Naming Emotions",
+      sub: "Name It to Tame It",
+      Body: Naming,
+      quiz: { q: "Why can naming a feeling help?", options: ["It makes the feeling disappear for good", "It can lower the intensity and show what you might need", "It proves who caused the feeling"], answer: 1, why: "A clear name gives you some distance and a place to start." }
+    },
+    {
+      id: "l2",
+      title: "Body Signals",
+      sub: "Physical clues",
+      Body: BodyMap,
+      quiz: { q: "You notice a tight jaw and a warm face. What is a helpful next step?", options: ["Ignore it until it passes", "Assume it must be anger and act on it", "Pause and ask what you might be feeling"], answer: 2, why: "Body signals are clues. Checking in comes before deciding what they mean." }
+    },
+    {
+      id: "l3",
+      title: "Responding vs. Reacting",
+      sub: "The space in between",
+      Body: Pause,
+      quiz: { q: "Which one is a response?", options: ["Taking a breath, then saying what you need", "Slamming the laptop shut", "Replying instantly while furious"], answer: 0, why: "The pause lets you choose. The feeling is still allowed to be there." }
+    }
+  ];
+  function Learn({ done, setDone }) {
+    const [open, setOpen] = useState("l1");
+    const count = LESSONS.filter((l) => done[l.id]).length;
+    return /* @__PURE__ */ React.createElement("div", { className: "stack" }, /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("h2", null, "Small lessons, a few minutes each"), /* @__PURE__ */ React.createElement("p", { className: "muted" }, count === 3 ? "All three complete. Lovely work." : `${count} of 3 completed`)), LESSONS.map((l, i) => /* @__PURE__ */ React.createElement("section", { key: l.id, className: "card lesson" }, /* @__PURE__ */ React.createElement("button", { className: "lhead", "aria-expanded": open === l.id, onClick: () => setOpen(open === l.id ? null : l.id) }, /* @__PURE__ */ React.createElement("span", { className: "num-dot" + (done[l.id] ? " done" : "") }, done[l.id] ? "✓" : i + 1), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "ltitle" }, l.title), /* @__PURE__ */ React.createElement("span", { className: "muted" }, l.sub)), /* @__PURE__ */ React.createElement("span", { className: "chev", "aria-hidden": "true" }, open === l.id ? "−" : "+")), /* @__PURE__ */ React.createElement("div", { className: "lbody rise", hidden: open !== l.id }, /* @__PURE__ */ React.createElement(l.Body, null), /* @__PURE__ */ React.createElement(Quiz, { ...l.quiz, done: done[l.id], onDone: () => setDone((d) => ({ ...d, [l.id]: true })) }), i < 2 && done[l.id] && /* @__PURE__ */ React.createElement("button", { className: "btn soft", onClick: () => setOpen(LESSONS[i + 1].id) }, "Next lesson")))));
+  }
+  var tally = (list, key) => Object.entries(list.reduce((a, x) => (a[x[key]] = (a[x[key]] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
+  var when = (t) => new Date(t).toLocaleString(void 0, { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  function Journal({ log, remove, clear, goCheckIn }) {
+    const [confirm, setConfirm] = useState(false);
+    if (!log.length) return /* @__PURE__ */ React.createElement("section", { className: "card empty" }, /* @__PURE__ */ React.createElement("h2", null, "Your journal is ready"), /* @__PURE__ */ React.createElement("p", null, "Each check-in you make appears here with its time, feeling and intensity, plus a summary of what comes up most."), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: goCheckIn }, "Make your first check-in"));
+    const cores = tally(log, "eid"), words = tally(log, "fname");
+    const top = cores.filter((c) => c[1] === cores[0][1]).map((c) => byId(c[0]).name);
+    const avg = (log.reduce((s, x) => s + x.level, 0) / log.length).toFixed(1);
+    return /* @__PURE__ */ React.createElement("div", { className: "stack" }, /* @__PURE__ */ React.createElement("section", { className: "card" }, /* @__PURE__ */ React.createElement("h2", null, top.length > 1 ? `Most often so far: ${top.join(" and ")}` : `${top[0]} has come up most`), /* @__PURE__ */ React.createElement("p", { className: "muted" }, log.length, " check-in", log.length > 1 ? "s" : "", " this session. Average intensity ", avg, " of 5."), /* @__PURE__ */ React.createElement("div", { className: "counts" }, cores.map(([id, n]) => /* @__PURE__ */ React.createElement("div", { key: id, className: `count ${byId(id).tone}` }, /* @__PURE__ */ React.createElement("span", null, byId(id).name), /* @__PURE__ */ React.createElement("span", { className: "track" }, /* @__PURE__ */ React.createElement("i", { style: { width: n / cores[0][1] * 100 + "%" } })), /* @__PURE__ */ React.createElement("span", { className: "n" }, n)))), /* @__PURE__ */ React.createElement("p", null, "Words you've used most: ", words.slice(0, 3).map(([w, n]) => `${w} (${n})`).join(", "))), /* @__PURE__ */ React.createElement("ul", { className: "entries" }, log.map((x) => /* @__PURE__ */ React.createElement("li", { key: x.id, className: `card entry ${byId(x.eid).tone}` }, /* @__PURE__ */ React.createElement("div", { className: "ehead" }, /* @__PURE__ */ React.createElement("time", { dateTime: new Date(x.at).toISOString() }, when(x.at)), /* @__PURE__ */ React.createElement("button", { className: "link", onClick: () => remove(x.id), "aria-label": `Delete ${x.fname} check-in` }, "Delete")), /* @__PURE__ */ React.createElement("div", { className: "tags" }, /* @__PURE__ */ React.createElement("span", { className: "tag core" }, byId(x.eid).name), /* @__PURE__ */ React.createElement("span", { className: "tag" }, x.fname), /* @__PURE__ */ React.createElement("span", { className: "dots", role: "img", "aria-label": `Intensity ${x.level} of 5` }, [1, 2, 3, 4, 5].map((n) => /* @__PURE__ */ React.createElement("i", { key: n, className: n <= x.level ? "on" : "" })), /* @__PURE__ */ React.createElement("em", null, x.level, "/5"))), x.note && /* @__PURE__ */ React.createElement("p", { className: "note" }, x.note)))), /* @__PURE__ */ React.createElement("div", { className: "row" }, confirm ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, "Delete all check-ins?"), /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => {
+      clear();
+      setConfirm(false);
+    } }, "Yes, delete all"), /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => setConfirm(false) }, "Keep them")) : /* @__PURE__ */ React.createElement("button", { className: "btn ghost", onClick: () => setConfirm(true) }, "Clear journal")), /* @__PURE__ */ React.createElement(Support, null));
+  }
+  var blank = { eid: null, fname: null, level: 0, note: "", shown: false, savedId: null };
+  var TABS = [["check-in", "Check-In"], ["learn", "Learn"], ["journal", "Journal"]];
+  var fromHash = () => TABS.some((t) => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : "check-in";
+  function App() {
+    const [tab, setTab] = useState(fromHash);
+    const [log, setLog] = useState(load);
+    const [draft, setDraft] = useState(blank);
+    const [done, setDone] = useState({});
+    useEffect(() => {
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify(log));
+      } catch {
+      }
+    }, [log]);
+    useEffect(() => {
+      const f = () => setTab(fromHash());
+      addEventListener("hashchange", f);
+      return () => removeEventListener("hashchange", f);
+    }, []);
+    const go = (t) => {
+      setTab(t);
+      try {
+        history.replaceState(null, "", "#" + t);
+      } catch {
+      }
+      window.scrollTo(0, 0);
+    };
+    const save = (entry) => setLog((l) => l.some((x) => x.id === entry.id) ? l.map((x) => x.id === entry.id ? { ...entry, at: x.at } : x) : [entry, ...l]);
+    const remove = (id) => {
+      setLog((l) => l.filter((x) => x.id !== id));
+      setDraft((d) => d.savedId === id ? { ...d, savedId: null, shown: false } : d);
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "wrap" }, /* @__PURE__ */ React.createElement("header", null, /* @__PURE__ */ React.createElement("h1", null, "Feelings, Named"), /* @__PURE__ */ React.createElement("p", { className: "muted" }, "A quiet place to notice, understand and respond to your emotions.")), /* @__PURE__ */ React.createElement("nav", { role: "tablist", "aria-label": "Sections" }, TABS.map(([id, label]) => /* @__PURE__ */ React.createElement("button", { key: id, role: "tab", id: "tab-" + id, "aria-selected": tab === id, "aria-controls": "panel-" + id, onClick: () => go(id) }, label, id === "journal" && log.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge" }, log.length)))), /* @__PURE__ */ React.createElement("main", null, TABS.map(([id]) => /* @__PURE__ */ React.createElement("div", { key: id, role: "tabpanel", id: "panel-" + id, "aria-labelledby": "tab-" + id, hidden: tab !== id, className: "fade" }, id === "check-in" && /* @__PURE__ */ React.createElement(CheckIn, { draft, setDraft, save, goJournal: () => go("journal") }), id === "learn" && /* @__PURE__ */ React.createElement(Learn, { done, setDone }), id === "journal" && /* @__PURE__ */ React.createElement(Journal, { log, remove, clear: () => {
+      setLog([]);
+      setDraft(blank);
+    }, goCheckIn: () => go("check-in") })))), /* @__PURE__ */ React.createElement("footer", { className: "muted" }, "For learning and self-reflection. It is not therapy or a diagnosis. Your check-ins stay in this browser tab and are not sent anywhere."));
+  }
+  ReactDOM.createRoot(document.getElementById("root")).render(/* @__PURE__ */ React.createElement(App, null));
+})();
+</script>
+
+</body></html>
